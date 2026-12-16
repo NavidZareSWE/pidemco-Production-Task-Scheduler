@@ -1,3 +1,4 @@
+"use client";
 
 import { useState } from "react";
 
@@ -28,7 +29,7 @@ export default function Dropdown({
         onClick={() => setIsOpen(!isOpen)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-left text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-left text-slate-700 shadow-sm transition-colors hover:border-brand-500/40 hover:bg-surface-50 focus:outline-none focus:ring-2 focus:ring-brand-500/25"
       >
         <span>{selected || title || "Select"}</span>
 
@@ -54,9 +55,9 @@ export default function Dropdown({
                 role="option"
                 aria-selected={selected === option}
                 onClick={() => handleSelect(option)}
-                className={`w-full px-4 py-2.5 text-left transition-colors hover:bg-indigo-50 hover:text-indigo-700 ${
+                className={`w-full px-4 py-2.5 text-left transition-colors hover:bg-brand-50 hover:text-brand-700 ${
                   selected === option
-                    ? "bg-indigo-50 font-medium text-indigo-700"
+                    ? "bg-brand-50 font-medium text-brand-600"
                     : "text-slate-700"
                 }`}
               >
