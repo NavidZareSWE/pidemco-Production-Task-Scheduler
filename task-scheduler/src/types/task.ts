@@ -46,4 +46,3 @@ export interface NoticeState {
   kind: NoticeKind;
   payload: NoticePayload;
 }
-  
