@@ -17,7 +17,7 @@ export default function TimelineBar({
 
   return (
     <div className="flex min-w-24 flex-col gap-1.5">
-      <span className="font-mono text-xs font-medium tabular-nums text-slate-600">
+      <span className="font-mono text-xs font-semibold tabular-nums text-slate-800">
         {startHour}h – {endHour}h
       </span>
       <div

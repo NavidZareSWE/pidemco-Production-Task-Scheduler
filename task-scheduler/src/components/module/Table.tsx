@@ -60,7 +60,9 @@ export default function Table<T extends object>({
       toIndex < data.length
     ) {
       const result = onRowMove(data[fromIndex], data[toIndex]);
-      if (result && !result.ok) toast.error(result.reason || "Invalid move");
+      if (result && !result.ok) {
+        toast.error(result.reason || "Invalid move", { duration: 6000 });
+      }
     }
   };
 
@@ -101,7 +103,7 @@ export default function Table<T extends object>({
                 <th
                   scope="col"
                   aria-label="Reorder"
-                  className="w-24 px-2.5 py-3 text-left text-xs font-semibold text-slate-500"
+                  className="w-24 px-2.5 py-3 text-left text-xs font-semibold tracking-wide text-slate-600"
                 >
                   Order
                 </th>
@@ -111,7 +113,7 @@ export default function Table<T extends object>({
                   key={column.id}
                   scope="col"
                   dir={column.headerDir}
-                  className={`whitespace-nowrap px-3 py-3 text-left text-xs font-semibold text-slate-500 ${column.headerClassName || ""}`}
+                  className={`whitespace-nowrap px-3 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 ${column.headerClassName || ""}`}
                 >
                   {column.header}
                 </th>
@@ -137,11 +139,11 @@ export default function Table<T extends object>({
                 ? "opacity-40"
                 : isOver
                   ? dragStartIndex < index
-                    ? "bg-brand-50/60 [&>td]:border-b-2 [&>td]:border-brand-500"
-                    : "bg-brand-50/60 [&>td]:border-t-2 [&>td]:border-brand-500"
+                    ? "bg-brand-100/75 [&>td]:border-b-2 [&>td]:border-brand-500"
+                    : "bg-brand-100/75 [&>td]:border-t-2 [&>td]:border-brand-500"
                   : isSelected
-                    ? "bg-brand-50/70"
-                    : "hover:bg-slate-50/80";
+                    ? "bg-brand-100/75 hover:bg-brand-100 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-brand-500)]"
+                    : "hover:bg-slate-200/75 hover:[&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-slate-400)]";
 
               return (
                 <tr
@@ -149,6 +151,7 @@ export default function Table<T extends object>({
                   draggable={onRowMove !== undefined}
                   onClick={onRowSelect ? () => onRowSelect(el) : undefined}
                   onDragStart={(e) => {
+                    if (!onRowMove) return;
                     e.dataTransfer.setData("text/plain", String(index));
                     setDragStartIndex(index);
                   }}
@@ -225,7 +228,7 @@ export default function Table<T extends object>({
                     <td
                       key={column.id}
                       dir={column.cellDir}
-                      className={`whitespace-nowrap px-3 py-3 text-sm text-slate-700 ${column.cellClassName || ""}`}
+                      className={`whitespace-nowrap px-3 py-3 text-sm text-slate-800 ${column.cellClassName || ""}`}
                     >
                       {column.render
                         ? column.render(el, index)
