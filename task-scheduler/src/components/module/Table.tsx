@@ -30,6 +30,8 @@ type TableProps<T extends object> = {
   data: readonly T[];
   columns: readonly TableColumn<T>[];
   getRowID?: (row: T, index: number) => Key;
+  selectedRowId?: Key | null;
+  onRowSelect?: (row: T) => void;
   emptyState?: ReactNode;
   footer?: ReactNode;
   tableClassName?: string;
@@ -40,9 +42,11 @@ export default function Table<T extends object>({
   data,
   columns,
   getRowID,
+  selectedRowId,
+  onRowSelect,
   emptyState,
   footer,
-  tableClassName = "min-w-full",
+  tableClassName = "w-full",
   onRowMove,
 }: TableProps<T>) {
   const [dragStartIndex, setDragStartIndex] = useState<number | null>(null);
@@ -68,7 +72,7 @@ export default function Table<T extends object>({
 
   if (data.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200/80 bg-white shadow-xs px-6 py-16 text-center">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200/80 bg-white px-6 py-16 text-center shadow-xs">
         {emptyState !== undefined && emptyState !== null ? (
           emptyState
         ) : (
@@ -87,7 +91,7 @@ export default function Table<T extends object>({
 
   return (
     <div className="w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table
           className={`${tableClassName} divide-y divide-slate-200 text-sm`}
         >
@@ -97,15 +101,17 @@ export default function Table<T extends object>({
                 <th
                   scope="col"
                   aria-label="Reorder"
-                  className="w-28 px-3 py-4"
-                />
+                  className="w-24 px-2.5 py-3 text-left text-xs font-semibold text-slate-500"
+                >
+                  Order
+                </th>
               )}
               {columns.map((column) => (
                 <th
                   key={column.id}
                   scope="col"
                   dir={column.headerDir}
-                  className={`whitespace-nowrap px-5 py-4 text-left text-xs font-semibold text-slate-500 ${column.headerClassName || ""}`}
+                  className={`whitespace-nowrap px-3 py-3 text-left text-xs font-semibold text-slate-500 ${column.headerClassName || ""}`}
                 >
                   {column.header}
                 </th>
@@ -115,6 +121,12 @@ export default function Table<T extends object>({
 
           <tbody className="divide-y divide-slate-100">
             {data.map((el, index) => {
+              const rowId =
+                getRowID !== undefined ? getRowID(el, index) : index;
+              const isSelected =
+                selectedRowId !== undefined &&
+                selectedRowId !== null &&
+                rowId === selectedRowId;
               const isDragging = dragStartIndex === index;
               const isOver =
                 dragStartIndex !== null &&
@@ -127,12 +139,15 @@ export default function Table<T extends object>({
                   ? dragStartIndex < index
                     ? "bg-brand-50/60 [&>td]:border-b-2 [&>td]:border-brand-500"
                     : "bg-brand-50/60 [&>td]:border-t-2 [&>td]:border-brand-500"
-                  : "hover:bg-slate-50/80";
+                  : isSelected
+                    ? "bg-brand-50/70"
+                    : "hover:bg-slate-50/80";
 
               return (
                 <tr
-                  key={getRowID !== undefined ? getRowID(el, index) : index}
+                  key={rowId}
                   draggable={onRowMove !== undefined}
+                  onClick={onRowSelect ? () => onRowSelect(el) : undefined}
                   onDragStart={(e) => {
                     e.dataTransfer.setData("text/plain", String(index));
                     setDragStartIndex(index);
@@ -151,22 +166,26 @@ export default function Table<T extends object>({
                     setDragEndIndex(null);
                   }}
                   className={`transition-colors duration-150 ${
-                    onRowMove ? "cursor-grab active:cursor-grabbing" : ""
+                    onRowMove
+                      ? "cursor-grab active:cursor-grabbing"
+                      : onRowSelect
+                        ? "cursor-pointer"
+                        : ""
                   } ${rowHighlight}`}
                 >
                   {onRowMove !== undefined && (
-                    <td className="w-28 px-3 py-2.5">
+                    <td className="w-24 px-2.5 py-2.5">
                       <div
-                        className="flex items-stretch gap-2"
+                        className="flex items-stretch gap-1.5"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           aria-label="Drag to reorder"
                           title="Drag to reorder"
-                          className="inline-flex w-10 shrink-0 cursor-grab items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 lg:w-9"
+                          className="inline-flex w-9 shrink-0 cursor-grab items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 lg:w-8"
                         >
-                          <MaskIcon src="/icons/grip.svg" className="h-5 w-5" />
+                          <MaskIcon src="/icons/grip.svg" className="h-4 w-4" />
                         </button>
 
                         <div className="flex flex-col gap-1">
@@ -176,11 +195,11 @@ export default function Table<T extends object>({
                             onClick={() => moveRow(index, index - 1)}
                             aria-label="Move row up"
                             title="Move up"
-                            className="inline-flex h-7 w-10 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:h-6 lg:w-9"
+                            className="inline-flex h-7 w-9 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:h-6 lg:w-8"
                           >
                             <MaskIcon
                               src="/icons/chevron-up.svg"
-                              className="h-4 w-4 lg:h-3.5 lg:w-3.5"
+                              className="h-3.5 w-3.5"
                             />
                           </button>
 
@@ -190,11 +209,11 @@ export default function Table<T extends object>({
                             onClick={() => moveRow(index, index + 1)}
                             aria-label="Move row down"
                             title="Move down"
-                            className="inline-flex h-7 w-10 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:h-6 lg:w-9"
+                            className="inline-flex h-7 w-9 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:h-6 lg:w-8"
                           >
                             <MaskIcon
                               src="/icons/chevron-down.svg"
-                              className="h-4 w-4 lg:h-3.5 lg:w-3.5"
+                              className="h-3.5 w-3.5"
                             />
                           </button>
                         </div>
@@ -206,7 +225,7 @@ export default function Table<T extends object>({
                     <td
                       key={column.id}
                       dir={column.cellDir}
-                      className={`whitespace-nowrap px-5 py-4 text-sm text-slate-700 ${column.cellClassName || ""}`}
+                      className={`whitespace-nowrap px-3 py-3 text-sm text-slate-700 ${column.cellClassName || ""}`}
                     >
                       {column.render
                         ? column.render(el, index)
@@ -222,7 +241,7 @@ export default function Table<T extends object>({
         </table>
       </div>
 
-      <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/70 px-5 py-3">
+      <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/70 px-4 py-3">
         {footer || (
           <p className="text-xs text-slate-500">
             Showing{" "}

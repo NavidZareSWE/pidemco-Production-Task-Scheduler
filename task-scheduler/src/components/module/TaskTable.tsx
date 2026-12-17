@@ -8,12 +8,16 @@ import TimelineBar from "./TimelineBar";
 type TaskTableProps = {
   data: readonly Task[];
   timeline?: readonly TimelineEntry[];
+  selectedTaskId?: number | null;
+  onSelectTask?: (taskId: number) => void;
   onRowMove?: (source: Task, target: Task) => MoveResult;
 };
 
 export default function TaskTable({
   data,
   timeline,
+  selectedTaskId,
+  onSelectTask,
   onRowMove,
 }: TaskTableProps) {
   const effectiveTimeline: readonly TimelineEntry[] =
@@ -49,7 +53,7 @@ export default function TaskTable({
       render: ({ id }, index) => {
         const position = timelineById.get(id)?.position ?? index + 1;
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 font-mono text-xs font-semibold tabular-nums text-slate-700 ring-1 ring-inset ring-slate-200">
               {position}
             </span>
@@ -62,10 +66,10 @@ export default function TaskTable({
     },
     {
       id: "name",
-      header: "Task",
+      header: "Task & Workshop",
       field: "name",
       render: ({ name, workshop }) => (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-0.5">
           <span className="font-semibold text-slate-800">{name}</span>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
             <span
@@ -94,7 +98,7 @@ export default function TaskTable({
     },
     {
       id: "timeline",
-      header: "Timeline",
+      header: "Estimated Time",
       render: ({ id, durationHours, workshop }) => {
         const entry = timelineById.get(id)?.entry;
         return (
@@ -115,7 +119,7 @@ export default function TaskTable({
     },
     {
       id: "dependencies",
-      header: "Depends on",
+      header: "Dependencies",
       field: "dependencyIds",
       render: ({ dependencyIds }) => (
         <span className="inline-flex items-center gap-1.5 text-xs">
@@ -140,8 +144,10 @@ export default function TaskTable({
       data={data}
       columns={columns}
       getRowID={({ id }) => id}
+      selectedRowId={selectedTaskId}
+      onRowSelect={onSelectTask ? (task) => onSelectTask(task.id) : undefined}
       onRowMove={onRowMove}
-      tableClassName="min-w-[900px] w-full"
+      tableClassName="w-full"
       footer={
         <div className="flex w-full items-center justify-between text-xs text-slate-500">
           <span>

@@ -16,7 +16,7 @@ export default function TimelineBar({
   const widthPercent = totalHours ? (duration / totalHours) * 100 : 0;
 
   return (
-    <div className="flex min-w-36 flex-col gap-1.5">
+    <div className="flex min-w-24 flex-col gap-1.5">
       <span className="font-mono text-xs font-medium tabular-nums text-slate-600">
         {startHour}h – {endHour}h
       </span>
