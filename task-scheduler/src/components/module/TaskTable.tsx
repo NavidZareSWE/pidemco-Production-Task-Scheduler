@@ -53,7 +53,7 @@ export default function TaskTable({
       render: ({ id }, index) => {
         const position = timelineById.get(id)?.position ?? index + 1;
         return (
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-col items-start gap-0.5 lg:flex-row lg:items-center lg:gap-1.5">
             <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 font-mono text-xs font-semibold tabular-nums text-slate-800 ring-1 ring-inset ring-slate-300/80">
               {position}
             </span>
@@ -68,9 +68,10 @@ export default function TaskTable({
       id: "name",
       header: "Task & Workshop",
       field: "name",
-      render: ({ name, workshop }) => (
+      cellClassName: "whitespace-normal lg:whitespace-nowrap",
+      render: ({ name, workshop, durationHours }) => (
         <div className="flex flex-col gap-0.5">
-          <span className="font-semibold tracking-[-0.01em] text-slate-900">
+          <span className="font-semibold leading-snug tracking-[-0.01em] text-slate-900">
             {name}
           </span>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
@@ -79,7 +80,10 @@ export default function TaskTable({
               className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: getWorkshopColor(workshop) }}
             />
-            {workshop}
+            <span>{workshop}</span>
+            <span className="font-mono text-[11px] tabular-nums text-slate-500 lg:hidden">
+              · {durationHours}h
+            </span>
           </span>
         </div>
       ),
@@ -88,6 +92,8 @@ export default function TaskTable({
       id: "duration",
       header: "Duration",
       field: "durationHours",
+      headerClassName: "hidden lg:table-cell",
+      cellClassName: "hidden lg:table-cell",
       render: ({ durationHours }) => (
         <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-slate-900">
           <MaskIcon
@@ -123,6 +129,8 @@ export default function TaskTable({
       id: "dependencies",
       header: "Dependencies",
       field: "dependencyIds",
+      headerClassName: "hidden xl:table-cell",
+      cellClassName: "hidden xl:table-cell",
       render: ({ dependencyIds }) => (
         <span className="inline-flex items-center gap-1.5 text-xs">
           <MaskIcon
@@ -150,8 +158,80 @@ export default function TaskTable({
       onRowSelect={onSelectTask ? (task) => onSelectTask(task.id) : undefined}
       onRowMove={onRowMove}
       tableClassName="w-full"
+      renderMobileCard={(task, index) => {
+        const timelineMeta = timelineById.get(task.id);
+        const position = timelineMeta?.position ?? index + 1;
+        const entry = timelineMeta?.entry;
+        const workshopColor = getWorkshopColor(task.workshop);
+
+        return (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="inline-flex h-5.5 min-w-5.5 shrink-0 items-center justify-center rounded-md bg-slate-100 px-1.5 font-mono text-xs font-semibold tabular-nums text-slate-800 ring-1 ring-inset ring-slate-300/80">
+                  {position}
+                </span>
+                <span className="font-mono text-xs font-semibold text-brand-700">
+                  #{task.id}
+                </span>
+              </div>
+              <StatusBadge status={task.status} />
+            </div>
+
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+              <h3 className="text-sm font-semibold leading-snug tracking-[-0.01em] text-slate-900">
+                {task.name}
+              </h3>
+
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-600">
+                <span className="inline-flex items-center gap-1 font-medium">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: workshopColor }}
+                  />
+                  {task.workshop}
+                </span>
+
+                <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-slate-800">
+                  <MaskIcon
+                    src="/icons/clock.svg"
+                    className="h-3 w-3 text-slate-500"
+                  />
+                  {task.durationHours}h
+                </span>
+
+                <span className="inline-flex items-center gap-1 text-[11px]">
+                  <MaskIcon
+                    src="/icons/link.svg"
+                    className="h-3 w-3 text-slate-500"
+                  />
+                  {task.dependencyIds.length > 0 ? (
+                    <span className="font-mono font-medium text-slate-700">
+                      {task.dependencyIds
+                        .map((depId) => `#${depId}`)
+                        .join(", ")}
+                    </span>
+                  ) : (
+                    <span className="text-slate-500">Independent</span>
+                  )}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-0.5">
+              <TimelineBar
+                startHour={entry?.startHour ?? 0}
+                endHour={entry?.endHour ?? task.durationHours}
+                totalHours={totalHours}
+                color={workshopColor}
+              />
+            </div>
+          </div>
+        );
+      }}
       footer={
-        <div className="flex w-full items-center justify-between text-xs text-slate-600">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <span>
             Total tasks:{" "}
             <strong className="font-semibold text-slate-800">
