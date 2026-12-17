@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 
 type DropdownProps = {
   options: readonly string[];
@@ -11,6 +11,46 @@ type DropdownProps = {
 export default function Dropdown({ options, title, onSelect }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleOutsideEvent = (event: Event) => {
+      const target = event.target as Node | null;
+      if (
+        containerRef.current &&
+        target &&
+        !containerRef.current.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideEvent);
+    document.addEventListener("focusin", handleOutsideEvent);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideEvent);
+      document.removeEventListener("focusin", handleOutsideEvent);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsOpen(false);
+    }
+  };
 
   const handleSelect = (option: string) => {
     setSelected(option);
@@ -19,10 +59,15 @@ export default function Dropdown({ options, title, onSelect }: DropdownProps) {
   };
 
   return (
-    <div className="relative w-44 text-sm">
+    <div
+      ref={containerRef}
+      onBlur={handleBlur}
+      className="relative w-44 text-sm"
+    >
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-left text-slate-700 shadow-sm transition-colors hover:border-brand-500/40 hover:bg-surface-50 focus:outline-none focus:ring-2 focus:ring-brand-500/25"
@@ -42,6 +87,7 @@ export default function Dropdown({ options, title, onSelect }: DropdownProps) {
       {isOpen && (
         <ul
           role="listbox"
+          onMouseDown={(event) => event.preventDefault()}
           className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
         >
           {options.map((option) => (

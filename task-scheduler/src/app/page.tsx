@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { INITIAL_TASKS } from "@/assets/tasks";
+import MaskIcon from "@/components/common/MaskIcon";
+import Toaster from "@/components/common/Toaster";
 import TaskDetails from "@/components/module/TaskDetails";
 import TaskTable from "@/components/module/TaskTable";
 import TopBar from "@/components/templates/TopBar";
@@ -10,6 +12,7 @@ import type { Filters, Task } from "@/types/task";
 import {
   calculateTimeline,
   filterTasks,
+  hasActiveFilters,
   reorderTask,
   toTaskMap,
 } from "@/utils/schedule";
@@ -34,6 +37,7 @@ export default function Page() {
   );
   const [isDetailsOpen, setIsDetailsOpen] = useState(true);
 
+  const isFiltered = hasActiveFilters(filters);
   const visibleTasks = filterTasks(order, TASK_MAP, filters);
   const timeline = calculateTimeline(order, TASK_MAP);
   const timelineById = new Map(timeline.map((entry) => [entry.taskId, entry]));
@@ -46,10 +50,19 @@ export default function Page() {
   };
 
   const handleMove = (source: Task, target: Task) => {
+    if (isFiltered) {
+      return {
+        ok: false as const,
+        reason:
+          "Reordering disabled while filters are active.\n\nClear active filters to drag or move tasks with the keyboard.",
+      };
+    }
+
     const result = reorderTask(order, source.id, target.id, TASK_MAP);
     if (result.ok && source.id !== target.id) {
       setHistory((prev) => [...prev, order]);
       setOrder(result.order);
+      toast.success(`Moved #${source.id} ${source.name}.`);
     }
     return result;
   };
@@ -63,14 +76,20 @@ export default function Page() {
   const resetFilters = () => setFilters(DEFAULT_FILTERS);
 
   const handleReset = () => {
+    const isDefaultOrder =
+      order.length === INITIAL_ORDER.length &&
+      order.every((id, index) => id === INITIAL_ORDER[index]);
+    if (isDefaultOrder && history.length === 0 && !isFiltered) return;
+
     setOrder(INITIAL_ORDER);
     setHistory([]);
     setFilters(DEFAULT_FILTERS);
+    toast.success("Schedule reset to initial order.");
   };
 
   return (
     <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-4 lg:p-6">
-      <Toaster position="bottom-right" />
+      <Toaster />
 
       <TopBar
         filters={filters}
@@ -83,6 +102,27 @@ export default function Page() {
         onReset={handleReset}
       />
 
+      {isFiltered && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-amber-300/90 border-l-4 border-l-amber-600 bg-amber-50/95 px-4 py-3 text-amber-900 shadow-xs"
+        >
+          <MaskIcon
+            src="/icons/alert.svg"
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+          />
+          <div className="flex flex-col gap-0.5">
+            <p className="text-sm font-semibold text-amber-900">
+              Reordering disabled while filters are active
+            </p>
+            <p className="text-xs leading-relaxed text-amber-800/95">
+              Hidden tasks make the drop position ambiguous. Clear active
+              filters to drag or move tasks with the keyboard.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col xl:flex-row xl:items-start">
         <div className="min-w-0 flex-1 transition-all duration-300 ease-in-out">
           <TaskTable
@@ -90,7 +130,7 @@ export default function Page() {
             timeline={timeline}
             selectedTaskId={isDetailsOpen ? selectedTaskId : null}
             onSelectTask={handleSelectTask}
-            onRowMove={handleMove}
+            onRowMove={isFiltered ? undefined : handleMove}
           />
         </div>
 

@@ -54,10 +54,10 @@ export default function TaskTable({
         const position = timelineById.get(id)?.position ?? index + 1;
         return (
           <div className="flex items-center gap-1.5">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 font-mono text-xs font-semibold tabular-nums text-slate-700 ring-1 ring-inset ring-slate-200">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 font-mono text-xs font-semibold tabular-nums text-slate-800 ring-1 ring-inset ring-slate-300/80">
               {position}
             </span>
-            <span className="font-mono text-xs font-semibold text-slate-500">
+            <span className="font-mono text-xs font-semibold text-brand-700">
               #{id}
             </span>
           </div>
@@ -70,8 +70,10 @@ export default function TaskTable({
       field: "name",
       render: ({ name, workshop }) => (
         <div className="flex flex-col gap-0.5">
-          <span className="font-semibold text-slate-800">{name}</span>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <span className="font-semibold tracking-[-0.01em] text-slate-900">
+            {name}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
             <span
               aria-hidden="true"
               className="h-2 w-2 shrink-0 rounded-full"
@@ -87,7 +89,7 @@ export default function TaskTable({
       header: "Duration",
       field: "durationHours",
       render: ({ durationHours }) => (
-        <span className="inline-flex items-center gap-1.5 font-medium tabular-nums text-slate-700">
+        <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-slate-900">
           <MaskIcon
             src="/icons/clock.svg"
             className="h-3.5 w-3.5 text-slate-500"
@@ -128,11 +130,11 @@ export default function TaskTable({
             className="h-3.5 w-3.5 text-slate-500"
           />
           {dependencyIds.length > 0 ? (
-            <span className="font-mono font-medium text-slate-700">
+            <span className="font-mono font-medium text-slate-800">
               After {dependencyIds.map((depId) => `#${depId}`).join(", ")}
             </span>
           ) : (
-            <span className="text-slate-400">Independent</span>
+            <span className="font-medium text-slate-500">Independent</span>
           )}
         </span>
       ),
@@ -149,10 +151,12 @@ export default function TaskTable({
       onRowMove={onRowMove}
       tableClassName="w-full"
       footer={
-        <div className="flex w-full items-center justify-between text-xs text-slate-500">
+        <div className="flex w-full items-center justify-between text-xs text-slate-600">
           <span>
             Total tasks:{" "}
-            <strong className="text-slate-700">{data.length}</strong>
+            <strong className="font-semibold text-slate-800">
+              {data.length}
+            </strong>
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
             <MaskIcon
@@ -160,7 +164,9 @@ export default function TaskTable({
               className="h-3.5 w-3.5 text-slate-500"
             />
             Total duration:{" "}
-            <strong className="text-slate-700">{totalHours}h</strong>
+            <strong className="font-semibold text-slate-800">
+              {totalHours}h
+            </strong>
           </span>
         </div>
       }

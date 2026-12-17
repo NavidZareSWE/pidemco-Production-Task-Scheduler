@@ -45,8 +45,8 @@ export function findViolation(
           taskId,
           dependencyId,
           message: dependency
-            ? `${getName(task)} must stay after its prerequisite ${getName(dependency)}.`
-            : `${getName(task)} has an unknown prerequisite #${dependencyId}.`,
+            ? `Cannot reorder task — dependency conflict.\n\n${getName(task)} must stay after its prerequisite ${getName(dependency)}.`
+            : `Cannot reorder task — dependency conflict.\n\n${getName(task)} has an unknown prerequisite #${dependencyId}.`,
         };
       }
     }

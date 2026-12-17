@@ -78,9 +78,9 @@ function GraphTier({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+        <h3 className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
           {label}
-        </span>
+        </h3>
         <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-slate-700 ring-1 ring-inset ring-slate-300/90">
           {count}
         </span>
@@ -115,9 +115,9 @@ export default function DependencyGraph({
           src="/icons/link.svg"
           className="h-3.5 w-3.5 text-brand-700"
         />
-        <h3 className="text-xs font-bold uppercase tracking-wide text-brand-700">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-brand-700">
           Dependency graph
-        </h3>
+        </h2>
       </div>
 
       <div className="mt-3 flex flex-col gap-2">

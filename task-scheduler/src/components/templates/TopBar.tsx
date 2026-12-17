@@ -135,7 +135,7 @@ export default function TopBar({
           <PublicIcon
             src={ICONS.clear}
             size={14}
-            className="transition-transform duration-200 ease-out group-hover:rotate-90 group-hover:scale-110"
+            className={`transition-transform duration-200 ease-out ${isFilterActive? "group-hover:rotate-90 group-hover:scale-110" : ""}`}
           />
           Clear filters
         </button>
