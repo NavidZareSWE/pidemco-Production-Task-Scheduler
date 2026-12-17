@@ -3,12 +3,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 const inter = Inter({
-  fallback: ['system-ui', 'arial'],
+  fallback: ["system-ui", "arial"],
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
 });
-
 
 export const metadata: Metadata = {
   title: "Production Task Scheduler | ProductionFlow",
@@ -19,7 +18,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={` h-full antialiased ${inter.variable}`}>
-      <body className="min-h-full flex flex-col bg-slate-100/70">{children}</body>
+      <body className="min-h-full flex flex-col bg-slate-100/70">
+        {children}
+      </body>
     </html>
   );
 }

@@ -8,11 +8,7 @@ type DropdownProps = {
   onSelect?: (option: string) => void;
 };
 
-export default function Dropdown({
-  options,
-  title,
-  onSelect,
-}: DropdownProps) {
+export default function Dropdown({ options, title, onSelect }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState("");
 
