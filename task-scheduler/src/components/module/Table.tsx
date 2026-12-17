@@ -2,6 +2,7 @@
 
 import { useState, type Key, type ReactNode } from "react";
 import toast from "react-hot-toast";
+import MaskIcon from "@/components/common/MaskIcon";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 type TableColumnBase<T> = {
@@ -85,8 +86,7 @@ export default function Table<T extends object>({
   }
 
   return (
-<div className="w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
-
+    <div className="w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table
           className={`${tableClassName} divide-y divide-slate-200 text-sm`}
@@ -97,7 +97,7 @@ export default function Table<T extends object>({
                 <th
                   scope="col"
                   aria-label="Reorder"
-                  className="w-16 px-3 py-4"
+                  className="w-28 px-3 py-4"
                 />
               )}
               {columns.map((column) => (
@@ -155,39 +155,33 @@ export default function Table<T extends object>({
                   } ${rowHighlight}`}
                 >
                   {onRowMove !== undefined && (
-                    <td className="w-16 px-3 py-2">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          aria-hidden="true"
+                    <td className="w-28 px-3 py-2.5">
+                      <div
+                        className="flex items-stretch gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          aria-label="Drag to reorder"
                           title="Drag to reorder"
-                          className="inline-block h-4 w-4 shrink-0 bg-slate-400"
-                          style={{
-                            WebkitMaskImage: "url(/icons/grip.svg)",
-                            maskImage: "url(/icons/grip.svg)",
-                            WebkitMaskRepeat: "no-repeat",
-                            maskRepeat: "no-repeat",
-                            WebkitMaskPosition: "center",
-                            maskPosition: "center",
-                            WebkitMaskSize: "contain",
-                            maskSize: "contain",
-                          }}
-                        />
+                          className="inline-flex w-10 shrink-0 cursor-grab items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 lg:w-9"
+                        >
+                          <MaskIcon src="/icons/grip.svg" className="h-5 w-5" />
+                        </button>
 
-                        <div className="flex flex-col">
+                        <div className="flex flex-col gap-1">
                           <button
                             type="button"
                             disabled={index === 0}
                             onClick={() => moveRow(index, index - 1)}
                             aria-label="Move row up"
                             title="Move up"
-                            className="flex h-4 w-5 cursor-pointer items-center justify-center rounded text-slate-400 transition-colors hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                            className="inline-flex h-7 w-10 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:h-6 lg:w-9"
                           >
-                            <span
-                              aria-hidden="true"
-                              className="inline-block rotate-90 text-xs font-bold leading-none"
-                            >
-                              &lt;
-                            </span>
+                            <MaskIcon
+                              src="/icons/chevron-up.svg"
+                              className="h-4 w-4 lg:h-3.5 lg:w-3.5"
+                            />
                           </button>
 
                           <button
@@ -196,14 +190,12 @@ export default function Table<T extends object>({
                             onClick={() => moveRow(index, index + 1)}
                             aria-label="Move row down"
                             title="Move down"
-                            className="flex h-4 w-5 cursor-pointer items-center justify-center rounded text-slate-400 transition-colors hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                            className="inline-flex h-7 w-10 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:h-6 lg:w-9"
                           >
-                            <span
-                              aria-hidden="true"
-                              className="inline-block rotate-90 text-xs font-bold leading-none"
-                            >
-                              &gt;
-                            </span>
+                            <MaskIcon
+                              src="/icons/chevron-down.svg"
+                              className="h-4 w-4 lg:h-3.5 lg:w-3.5"
+                            />
                           </button>
                         </div>
                       </div>
