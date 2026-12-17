@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 @theme {
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 62rem;
+  --breakpoint-xl: 75rem;
+
   --color-brand-50: #ebf5fb;
   --color-brand-100: #d6eaf8;
   --color-brand-500: #1668a3;

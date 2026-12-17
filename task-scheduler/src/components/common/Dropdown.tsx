@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type FocusEvent } from "react";
+import MaskIcon from "@/components/common/MaskIcon";
 
 type DropdownProps = {
   options: readonly string[];
   title?: string;
   onSelect?: (option: string) => void;
+  className?: string;
 };
 
-export default function Dropdown({ options, title, onSelect }: DropdownProps) {
+export default function Dropdown({
+  options,
+  title,
+  onSelect,
+  className = "w-full sm:w-44",
+}: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,12 +42,12 @@ export default function Dropdown({ options, title, onSelect }: DropdownProps) {
       }
     };
 
-    document.addEventListener("mousedown", handleOutsideEvent);
+    document.addEventListener("pointerdown", handleOutsideEvent);
     document.addEventListener("focusin", handleOutsideEvent);
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("mousedown", handleOutsideEvent);
+      document.removeEventListener("pointerdown", handleOutsideEvent);
       document.removeEventListener("focusin", handleOutsideEvent);
       document.removeEventListener("keydown", handleKeyDown);
     };
@@ -58,11 +65,13 @@ export default function Dropdown({ options, title, onSelect }: DropdownProps) {
     onSelect?.(option);
   };
 
+  const activeValue = selected || title || "";
+
   return (
     <div
       ref={containerRef}
       onBlur={handleBlur}
-      className="relative w-44 text-sm"
+      className={`relative text-sm ${className}`}
     >
       <button
         ref={triggerRef}
@@ -70,43 +79,44 @@ export default function Dropdown({ options, title, onSelect }: DropdownProps) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-left text-slate-700 shadow-sm transition-colors hover:border-brand-500/40 hover:bg-surface-50 focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-slate-700 shadow-xs transition-colors hover:border-brand-500/40 hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 sm:min-h-10 sm:px-3.5"
       >
-        <span>{selected || title || "Select"}</span>
+        <span className="min-w-0 truncate">{activeValue || "Select"}</span>
 
-        <span
-          aria-hidden="true"
-          className={`float-right inline-block text-lg leading-none text-slate-500 transition-transform duration-200 ${
-            isOpen ? "-rotate-90" : "rotate-90"
+        <MaskIcon
+          src="/icons/chevron-down.svg"
+          className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform duration-200 ${
+            isOpen ? "rotate-180" : "rotate-0"
           }`}
-        >
-          &gt;
-        </span>
+        />
       </button>
 
       {isOpen && (
         <ul
           role="listbox"
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute left-0 z-50 mt-1.5 max-h-60 w-full min-w-[9.5rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
         >
-          {options.map((option) => (
-            <li key={option}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={selected === option}
-                onClick={() => handleSelect(option)}
-                className={`w-full px-4 py-2.5 text-left transition-colors hover:bg-brand-50 hover:text-brand-700 ${
-                  selected === option
-                    ? "bg-brand-50 font-medium text-brand-600"
-                    : "text-slate-700"
-                }`}
-              >
-                {option}
-              </button>
-            </li>
-          ))}
+          {options.map((option) => {
+            const isActive = activeValue === option;
+            return (
+              <li key={option}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isActive}
+                  onClick={() => handleSelect(option)}
+                  className={`flex min-h-10 w-full cursor-pointer items-center px-3.5 py-2 text-left text-sm transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:text-brand-700 focus-visible:outline-none sm:min-h-9 ${
+                    isActive
+                      ? "bg-brand-50 font-medium text-brand-600"
+                      : "text-slate-700"
+                  }`}
+                >
+                  <span className="truncate">{option}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

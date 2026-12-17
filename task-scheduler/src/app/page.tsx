@@ -88,7 +88,7 @@ export default function Page() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-4 lg:p-6">
+    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:p-6">
       <Toaster />
 
       <TopBar
@@ -105,14 +105,14 @@ export default function Page() {
       {isFiltered && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-amber-300/90 border-l-4 border-l-amber-600 bg-amber-50/95 px-4 py-3 text-amber-900 shadow-xs"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-300/90 border-l-4 border-l-amber-600 bg-amber-50/95 px-3.5 py-2.5 text-amber-900 shadow-xs sm:gap-3 sm:px-4 sm:py-3"
         >
           <MaskIcon
             src="/icons/alert.svg"
             className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
           />
-          <div className="flex flex-col gap-0.5">
-            <p className="text-sm font-semibold text-amber-900">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-xs font-semibold text-amber-900 sm:text-sm">
               Reordering disabled while filters are active
             </p>
             <p className="text-xs leading-relaxed text-amber-800/95">
@@ -123,7 +123,7 @@ export default function Page() {
         </div>
       )}
 
-      <div className="flex flex-col xl:flex-row xl:items-start">
+      <div className="flex flex-col md:flex-row md:items-start">
         <div className="min-w-0 flex-1 transition-all duration-300 ease-in-out">
           <TaskTable
             data={visibleTasks}
@@ -136,15 +136,16 @@ export default function Page() {
 
         <div
           aria-hidden={!isDetailsOpen}
-          className={`overflow-hidden transition-all duration-300 ease-in-out xl:sticky xl:top-24 xl:shrink-0 ${
+          inert={!isDetailsOpen}
+          className={`overflow-hidden transition-all duration-300 ease-in-out md:sticky md:top-4 md:shrink-0 lg:top-28 ${
             isDetailsOpen
-              ? "mt-4 max-h-[1000px] opacity-100 xl:mt-0 xl:ml-4 xl:max-h-none xl:w-[354px]"
-              : "pointer-events-none mt-0 max-h-0 opacity-0 xl:ml-0 xl:w-0"
+              ? "mt-3 max-h-[2000px] opacity-100 sm:mt-4 md:mt-0 md:ml-3 md:max-h-none md:w-[252px] lg:ml-4 lg:w-[300px] xl:w-[348px]"
+              : "pointer-events-none mt-0 max-h-0 opacity-0 md:ml-0 md:w-0"
           }`}
         >
           <div
-            className={`p-0.5 transition-transform duration-300 ease-in-out xl:w-[354px] ${
-              isDetailsOpen ? "translate-x-0" : "xl:translate-x-4"
+            className={`p-0.5 transition-transform duration-300 ease-in-out md:w-[252px] lg:w-[300px] xl:w-[348px] ${
+              isDetailsOpen ? "translate-x-0" : "md:translate-x-4"
             }`}
           >
             <TaskDetails

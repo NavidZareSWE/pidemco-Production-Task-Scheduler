@@ -14,10 +14,11 @@ export default function TimelineBar({
   const duration = Math.max(endHour - startHour, 0);
   const startPercent = totalHours ? (startHour / totalHours) * 100 : 0;
   const widthPercent = totalHours ? (duration / totalHours) * 100 : 0;
+  const clampedWidth = Math.min(Math.max(widthPercent, 3), 100 - startPercent);
 
   return (
-    <div className="flex min-w-24 flex-col gap-1.5">
-      <span className="font-mono text-xs font-semibold tabular-nums text-slate-800">
+    <div className="flex w-full min-w-24 flex-col gap-1.5">
+      <span className="whitespace-nowrap font-mono text-xs font-semibold tabular-nums text-slate-800">
         {startHour}h – {endHour}h
       </span>
       <div
@@ -28,7 +29,7 @@ export default function TimelineBar({
           className="absolute inset-y-0 rounded-full"
           style={{
             left: `${startPercent}%`,
-            width: `${Math.max(widthPercent, 3)}%`,
+            width: `${clampedWidth}%`,
             backgroundColor: color,
           }}
         />

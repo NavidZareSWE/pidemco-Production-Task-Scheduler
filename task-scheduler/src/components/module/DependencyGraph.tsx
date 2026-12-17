@@ -36,9 +36,9 @@ function GraphNode({
     <button
       type="button"
       onClick={() => onSelect(task.id)}
-      className={`group flex w-full cursor-pointer flex-col rounded-lg border border-slate-300/95 border-l-[3px] ${NODE_ACCENT[variant]} bg-white px-3 py-2 text-left shadow-xs transition-all hover:-translate-y-px hover:border-brand-500 hover:bg-brand-50/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30`}
+      className={`group flex min-h-11 w-full min-w-0 cursor-pointer flex-col justify-center rounded-lg border border-slate-300/95 border-l-[3px] ${NODE_ACCENT[variant]} bg-white px-2.5 py-2 text-left shadow-xs transition-all hover:-translate-y-px hover:border-brand-500 hover:bg-brand-50/40 hover:shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 xl:px-3`}
     >
-      <span className="flex w-full items-center justify-between gap-2">
+      <span className="flex w-full flex-wrap items-center justify-between gap-1">
         <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-700 group-hover:bg-brand-100/70">
           #{task.id}
         </span>
@@ -47,7 +47,7 @@ function GraphNode({
         </span>
       </span>
 
-      <span className="mt-1 truncate text-xs font-semibold text-slate-900 group-hover:text-brand-700">
+      <span className="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-slate-900 group-hover:text-brand-700">
         {task.name}
       </span>
 
@@ -77,7 +77,7 @@ function GraphTier({
 }: GraphTierProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
           {label}
         </h3>
@@ -87,7 +87,13 @@ function GraphTier({
       </div>
 
       {count > 0 ? (
-        <div className={`grid gap-2 ${multi ? "grid-cols-2" : "grid-cols-1"}`}>
+        <div
+          className={`grid gap-2 ${
+            multi
+              ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2"
+              : "grid-cols-1"
+          }`}
+        >
           {children}
         </div>
       ) : (
@@ -109,13 +115,13 @@ export default function DependencyGraph({
   onSelect,
 }: DependencyGraphProps) {
   return (
-    <div className="rounded-xl border border-slate-300/80 bg-slate-200/55 p-3.5">
+    <div className="rounded-xl border border-slate-300/80 bg-slate-200/55 p-3 xl:p-3.5">
       <div className="flex items-center gap-2">
         <MaskIcon
           src="/icons/link.svg"
           className="h-3.5 w-3.5 text-brand-700"
         />
-        <h2 className="text-sm font-bold uppercase tracking-wide text-brand-700">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-brand-700 xl:text-sm">
           Dependency graph
         </h2>
       </div>
@@ -143,12 +149,19 @@ export default function DependencyGraph({
           aria-hidden="true"
           className="select-none text-center text-xs font-semibold tracking-widest text-slate-500"
         >
-          {prerequisites.length > 1 ? "↘   ↙" : "↓"}
+          {prerequisites.length > 1 ? (
+            <>
+              <span className="sm:hidden md:inline xl:hidden">↓</span>
+              <span className="hidden sm:inline md:hidden xl:inline">↘ ↙</span>
+            </>
+          ) : (
+            "↓"
+          )}
         </div>
 
         {/* Current task node — primary focal point with subtle border-colored glow */}
-        <div className="rounded-lg border-2 border-brand-500 bg-gradient-to-b from-white to-brand-50/90 px-3.5 py-2.5 shadow-sm shadow-brand-500/35 ring-2 ring-brand-500/15">
-          <div className="flex items-center justify-between gap-2">
+        <div className="rounded-lg border-2 border-brand-500 bg-gradient-to-b from-white to-brand-50/90 px-3 py-2.5 shadow-sm shadow-brand-500/35 ring-2 ring-brand-500/15 xl:px-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs font-bold text-brand-700">
               #{task.id}
             </span>
@@ -157,7 +170,9 @@ export default function DependencyGraph({
             </span>
           </div>
 
-          <p className="mt-1 text-sm font-bold text-slate-900">{task.name}</p>
+          <p className="mt-1 text-sm font-bold leading-snug text-slate-900">
+            {task.name}
+          </p>
 
           {entry && (
             <p className="mt-0.5 font-mono text-xs font-medium tabular-nums text-brand-700/85">
@@ -170,7 +185,14 @@ export default function DependencyGraph({
           aria-hidden="true"
           className="select-none text-center text-xs font-semibold tracking-widest text-slate-500"
         >
-          {dependents.length > 1 ? "↙   ↘" : "↓"}
+          {dependents.length > 1 ? (
+            <>
+              <span className="sm:hidden md:inline xl:hidden">↓</span>
+              <span className="hidden sm:inline md:hidden xl:inline">↙ ↘</span>
+            </>
+          ) : (
+            "↓"
+          )}
         </div>
 
         <GraphTier
