@@ -67,7 +67,7 @@ export default function Table<T extends object>({
 
   if (data.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200/80 bg-white shadow-xs px-6 py-16 text-center">
         {emptyState !== undefined && emptyState !== null ? (
           emptyState
         ) : (
@@ -85,7 +85,8 @@ export default function Table<T extends object>({
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+<div className="w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
+
       <div className="overflow-x-auto">
         <table
           className={`${tableClassName} divide-y divide-slate-200 text-sm`}

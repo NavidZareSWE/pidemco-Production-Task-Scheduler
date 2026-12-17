@@ -82,7 +82,7 @@ export default function TopBar({
     <div
       role="group"
       aria-label="Schedule filters and actions"
-      className="sticky top-4 z-30 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/80 bg-white/75 px-5 py-4 shadow-[0_8px_32px_rgba(15,76,122,0.08)] ring-1 ring-brand-600/10 backdrop-blur-xl backdrop-saturate-150"
+      className="sticky top-4 z-30 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/80 bg-white/75 px-5 py-4 shadow-xs ring-1 ring-brand-600/10 backdrop-blur-xl backdrop-saturate-150"
     >
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3">
