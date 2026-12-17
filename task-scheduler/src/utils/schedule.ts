@@ -166,3 +166,13 @@ export function filterOrder(
     );
   });
 }
+
+export function filterTasks(
+  order: readonly number[],
+  tasks: TaskMap,
+  filters: Filters,
+): Task[] {
+  return filterOrder(order, tasks, filters).map(
+    (taskId) => tasks[taskId] as Task,
+  );
+}

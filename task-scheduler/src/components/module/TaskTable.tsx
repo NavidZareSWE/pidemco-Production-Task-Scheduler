@@ -1,6 +1,5 @@
-
 import Table, { type TableColumn } from "./Table";
-import type { Task, TaskStatus } from "@/types/task";
+import type { MoveResult, Task, TaskStatus } from "@/types/task";
 
 const statusStyles: Record<TaskStatus, string> = {
   Completed: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
@@ -13,13 +12,19 @@ const styles = {
   name: "font-medium text-slate-800",
   duration: "tabular-nums",
   dependencies: "font-mono text-xs text-slate-600",
-  status: "inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
+  status:
+    "inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
 };
 
 const columns: TableColumn<Task>[] = [
   // Basic properties
   { id: "id", header: "ID", field: "id", cellClassName: styles.id },
-  { id: "name", header: "Task name", field: "name", cellClassName: styles.name },
+  {
+    id: "name",
+    header: "Task name",
+    field: "name",
+    cellClassName: styles.name,
+  },
   { id: "workshop", header: "Workshop", field: "workshop" },
 
   // Formatted properties
@@ -52,19 +57,20 @@ const columns: TableColumn<Task>[] = [
 
 type TaskTableProps = {
   data: readonly Task[];
+  onRowMove?: (source: Task, target: Task) => MoveResult;
 };
 
-export default function TaskTable({ data }: TaskTableProps) {
+export default function TaskTable({ data, onRowMove }: TaskTableProps) {
   return (
     <Table
       data={data}
       columns={columns}
-      getRowKey={({ id }) => id}
+      getRowID={({ id }) => id}
+      onRowMove={onRowMove}
       tableClassName="min-w-[900px] w-full"
       footer={
         <span className="text-xs text-slate-500">
-          Total tasks:{" "}
-          <strong className="text-slate-700">{data.length}</strong>
+          Total tasks: <strong className="text-slate-700">{data.length}</strong>
         </span>
       }
     />
