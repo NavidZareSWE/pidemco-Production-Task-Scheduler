@@ -11,9 +11,10 @@ import {
 import toast from "react-hot-toast";
 import MaskIcon from "@/components/common/MaskIcon";
 
-const MOBILE_HOLD_DELAY_MS = 250;
+const MOBILE_HOLD_DELAY_MS = 500;
 const GRIP_HOLD_DELAY_MS = 160;
 const HOLD_MOVE_TOLERANCE_PX = 8;
+const MOUSE_DRAG_THRESHOLD_PX = 4;
 const EDGE_SCROLL_ZONE_PX = 56;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -131,22 +132,35 @@ export default function Table<T extends object>({
     event: ReactPointerEvent<HTMLElement>,
     index: number,
     mode: DragMode,
+    fromHandle = false,
   ) => {
     if (!onRowMove) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    lastPointerTypeRef.current = event.pointerType;
+
+    const isMouse = event.pointerType === "mouse";
+    if (isMouse && event.button !== 0) return;
+
+    if (
+      !fromHandle &&
+      event.target instanceof Element &&
+      event.target.closest(
+        "button, a, input, select, textarea, [role='button']",
+      )
+    ) {
+      return;
+    }
 
     cleanupDragRef.current?.();
-    lastPointerTypeRef.current = event.pointerType;
 
     const pointerId = event.pointerId;
     const startX = event.clientX;
     const startY = event.clientY;
-    const holdDelay =
-      mode === "mobile"
-        ? MOBILE_HOLD_DELAY_MS
-        : event.pointerType === "mouse"
-          ? 0
-          : GRIP_HOLD_DELAY_MS;
+    const waitForMouseDrag = isMouse && !fromHandle;
+    const holdDelay = isMouse
+      ? 0
+      : fromHandle
+        ? GRIP_HOLD_DELAY_MS
+        : MOBILE_HOLD_DELAY_MS;
 
     let active = false;
     let targetIndex = index;
@@ -156,6 +170,7 @@ export default function Table<T extends object>({
       if (active) return;
       active = true;
       suppressNextClickRef.current = true;
+      window.getSelection()?.removeAllRanges();
       setDragStartIndex(index);
       setDragEndIndex(index);
 
@@ -165,7 +180,7 @@ export default function Table<T extends object>({
       }
 
       if (
-        event.pointerType !== "mouse" &&
+        !isMouse &&
         typeof navigator !== "undefined" &&
         typeof navigator.vibrate === "function"
       ) {
@@ -199,10 +214,15 @@ export default function Table<T extends object>({
           moveEvent.clientX - startX,
           moveEvent.clientY - startY,
         );
-        if (distance > HOLD_MOVE_TOLERANCE_PX) {
-          cleanup();
+        if (waitForMouseDrag) {
+          if (distance < MOUSE_DRAG_THRESHOLD_PX) return;
+          activate();
+        } else {
+          if (distance > HOLD_MOVE_TOLERANCE_PX) {
+            cleanup();
+          }
+          return;
         }
-        return;
       }
 
       if (moveEvent.clientY < EDGE_SCROLL_ZONE_PX) {
@@ -246,6 +266,10 @@ export default function Table<T extends object>({
     window.addEventListener("pointercancel", handlePointerEnd);
     window.addEventListener("touchmove", handleTouchMove, { passive: false });
 
+    if (waitForMouseDrag) {
+      return;
+    }
+
     if (holdDelay === 0) {
       activate();
     } else {
@@ -276,7 +300,7 @@ export default function Table<T extends object>({
     <div
       ref={containerRef}
       className={`w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs ${
-        dragStartIndex !== null ? "select-none" : ""
+        dragStartIndex !== null ? "select-none cursor-grabbing" : ""
       }`}
     >
       {/* Stacked card presentation for mobile (<768px) */}
@@ -314,7 +338,8 @@ export default function Table<T extends object>({
                 if (
                   onRowMove &&
                   (dragStartIndex !== null ||
-                    lastPointerTypeRef.current === "touch")
+                    (lastPointerTypeRef.current !== "" &&
+                      lastPointerTypeRef.current !== "mouse"))
                 ) {
                   e.preventDefault();
                 }
@@ -346,11 +371,13 @@ export default function Table<T extends object>({
               className={`flex items-stretch gap-2.5 p-2.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 sm:gap-3 sm:p-3 ${
                 isDragging
                   ? "touch-none select-none cursor-grabbing"
-                  : onRowMove
-                    ? "select-none cursor-pointer"
-                    : onRowSelect
-                      ? "cursor-pointer"
-                      : ""
+                  : dragStartIndex !== null
+                    ? "select-none cursor-grabbing"
+                    : onRowMove
+                      ? "select-none cursor-grab"
+                      : onRowSelect
+                        ? "cursor-pointer"
+                        : ""
               } ${cardHighlight}`}
             >
               {onRowMove !== undefined && (
@@ -478,7 +505,25 @@ export default function Table<T extends object>({
                   data-table-row-index={index}
                   tabIndex={onRowSelect ? 0 : undefined}
                   aria-selected={onRowSelect ? isSelected : undefined}
-                  onClick={onRowSelect ? () => onRowSelect(el) : undefined}
+                  onPointerDown={(e) => startPointerDrag(e, index, "table")}
+                  onContextMenu={(e) => {
+                    if (
+                      onRowMove &&
+                      (dragStartIndex !== null ||
+                        (lastPointerTypeRef.current !== "" &&
+                          lastPointerTypeRef.current !== "mouse"))
+                    ) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onClick={
+                    onRowSelect
+                      ? () => {
+                          if (suppressNextClickRef.current) return;
+                          onRowSelect(el);
+                        }
+                      : undefined
+                  }
                   onKeyDown={
                     onRowSelect
                       ? (e) => {
@@ -492,24 +537,39 @@ export default function Table<T extends object>({
                         }
                       : undefined
                   }
+                  style={{
+                    WebkitTouchCallout: onRowMove ? "none" : undefined,
+                  }}
                   className={`transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 ${
-                    onRowSelect ? "cursor-pointer" : ""
+                    isDragging
+                      ? "touch-none select-none cursor-grabbing"
+                      : dragStartIndex !== null
+                        ? "select-none cursor-grabbing"
+                        : onRowMove
+                          ? "select-none cursor-grab"
+                          : onRowSelect
+                            ? "cursor-pointer"
+                            : ""
                   } ${rowHighlight}`}
                 >
                   {onRowMove !== undefined && (
                     <td className="w-20 px-2 py-2 lg:w-24 lg:px-2.5 lg:py-2.5 xl:px-3">
                       <div
                         className="flex items-stretch gap-1 lg:gap-1.5"
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           onPointerDown={(e) => {
                             e.stopPropagation();
-                            startPointerDrag(e, index, "table");
+                            startPointerDrag(e, index, "table", true);
                           }}
                           onContextMenu={(e) => {
-                            if (lastPointerTypeRef.current === "touch") {
+                            if (
+                              lastPointerTypeRef.current !== "" &&
+                              lastPointerTypeRef.current !== "mouse"
+                            ) {
                               e.preventDefault();
                             }
                           }}
