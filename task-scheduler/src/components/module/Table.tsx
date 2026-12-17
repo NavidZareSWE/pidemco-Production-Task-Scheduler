@@ -68,8 +68,10 @@ export default function Table<T extends object>({
 }: TableProps<T>) {
   const [dragStartIndex, setDragStartIndex] = useState<number | null>(null);
   const [dragEndIndex, setDragEndIndex] = useState<number | null>(null);
+  const [tablePillTop, setTablePillTop] = useState<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const tableWrapperRef = useRef<HTMLDivElement>(null);
   const cleanupDragRef = useRef<(() => void) | null>(null);
   const suppressNextClickRef = useRef(false);
   const lastPointerTypeRef = useRef<string>("");
@@ -106,9 +108,7 @@ export default function Table<T extends object>({
     fallback: number,
   ): number => {
     const selector =
-      mode === "mobile"
-        ? "[data-mobile-row-index]"
-        : "[data-table-row-index]";
+      mode === "mobile" ? "[data-mobile-row-index]" : "[data-table-row-index]";
     const elements = Array.from(
       containerRef.current?.querySelectorAll<HTMLElement>(selector) ?? [],
     );
@@ -173,6 +173,21 @@ export default function Table<T extends object>({
       window.getSelection()?.removeAllRanges();
       setDragStartIndex(index);
       setDragEndIndex(index);
+
+      if (mode === "table") {
+        const wrapper = tableWrapperRef.current;
+        const row = containerRef.current?.querySelector<HTMLElement>(
+          `[data-table-row-index="${index}"]`,
+        );
+        if (wrapper && row) {
+          setTablePillTop(
+            row.getBoundingClientRect().top -
+              wrapper.getBoundingClientRect().top,
+          );
+        }
+      } else {
+        setTablePillTop(null);
+      }
 
       const { data: rows, onRowSelect: selectHandler } = latestRef.current;
       if (selectHandler && rows[index]) {
@@ -249,6 +264,7 @@ export default function Table<T extends object>({
       if (wasActive) {
         setDragStartIndex(null);
         setDragEndIndex(null);
+        setTablePillTop(null);
 
         if (endEvent.type === "pointerup" && finalTarget !== index) {
           moveRow(index, finalTarget);
@@ -299,7 +315,7 @@ export default function Table<T extends object>({
   return (
     <div
       ref={containerRef}
-      className={`w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs ${
+      className={`w-full rounded-xl border border-slate-200/80 bg-white shadow-xs ${
         dragStartIndex !== null ? "select-none cursor-grabbing" : ""
       }`}
     >
@@ -318,7 +334,7 @@ export default function Table<T extends object>({
             dragStartIndex !== index;
 
           const cardHighlight = isDragging
-            ? "relative z-10 bg-brand-100/90 shadow-md ring-2 ring-inset ring-brand-500"
+            ? "z-10 bg-brand-100/90 shadow-md ring-2 ring-inset ring-brand-500"
             : isOver
               ? dragStartIndex < index
                 ? "bg-brand-50/90 border-b-2 border-b-brand-600"
@@ -368,7 +384,7 @@ export default function Table<T extends object>({
               style={{
                 WebkitTouchCallout: onRowMove ? "none" : undefined,
               }}
-              className={`flex items-stretch gap-2.5 p-2.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 sm:gap-3 sm:p-3 ${
+              className={`relative flex items-stretch gap-2.5 p-2.5 transition-colors duration-150 first:rounded-t-[11px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 sm:gap-3 sm:p-3 ${
                 isDragging
                   ? "touch-none select-none cursor-grabbing"
                   : dragStartIndex !== null
@@ -380,6 +396,16 @@ export default function Table<T extends object>({
                         : ""
               } ${cardHighlight}`}
             >
+              {isDragging && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 right-3 z-20 inline-flex -translate-y-1/2 items-center gap-1 rounded-md bg-brand-600 px-2 py-1 text-[11px] font-semibold leading-none tracking-wide text-white shadow-sm ring-2 ring-white"
+                >
+                  <MaskIcon src="/icons/move.svg" className="h-3 w-3" />
+                  Moving
+                </span>
+              )}
+
               {onRowMove !== undefined && (
                 <div
                   className="flex shrink-0 flex-col justify-center gap-1.5"
@@ -447,197 +473,213 @@ export default function Table<T extends object>({
       </div>
 
       {/* Structured table presentation for tablets & desktops (>=768px) */}
-      <div className="hidden w-full overflow-x-auto overscroll-x-contain md:block">
-        <table
-          className={`${tableClassName} divide-y divide-slate-200 text-sm`}
-        >
-          <thead className="bg-slate-50">
-            <tr>
-              {onRowMove !== undefined && (
-                <th
-                  scope="col"
-                  aria-label="Reorder"
-                  className="w-20 whitespace-nowrap px-2 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 lg:w-24 lg:px-2.5 xl:px-3"
-                >
-                  Order
-                </th>
-              )}
-              {columns.map((column) => (
-                <th
-                  key={column.id}
-                  scope="col"
-                  dir={column.headerDir}
-                  className={`whitespace-nowrap px-2 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 lg:px-2.5 xl:px-3 ${column.headerClassName || ""}`}
-                >
-                  {column.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
+      <div ref={tableWrapperRef} className="relative hidden w-full md:block">
+        <div className="w-full overflow-x-auto overscroll-x-contain rounded-t-[11px]">
+          <table
+            className={`${tableClassName} divide-y divide-slate-200 text-sm`}
+          >
+            <thead className="bg-slate-50">
+              <tr>
+                {onRowMove !== undefined && (
+                  <th
+                    scope="col"
+                    aria-label="Reorder"
+                    className="w-20 whitespace-nowrap px-2 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 lg:w-24 lg:px-2.5 xl:px-3"
+                  >
+                    Order
+                  </th>
+                )}
+                {columns.map((column) => (
+                  <th
+                    key={column.id}
+                    scope="col"
+                    dir={column.headerDir}
+                    className={`whitespace-nowrap px-2 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 lg:px-2.5 xl:px-3 ${column.headerClassName || ""}`}
+                  >
+                    {column.header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
 
-          <tbody className="divide-y divide-slate-100">
-            {data.map((el, index) => {
-              const rowId =
-                getRowID !== undefined ? getRowID(el, index) : index;
-              const isSelected =
-                selectedRowId !== undefined &&
-                selectedRowId !== null &&
-                rowId === selectedRowId;
-              const isDragging = dragStartIndex === index;
-              const isOver =
-                dragStartIndex !== null &&
-                dragEndIndex === index &&
-                dragStartIndex !== index;
+            <tbody className="divide-y divide-slate-100">
+              {data.map((el, index) => {
+                const rowId =
+                  getRowID !== undefined ? getRowID(el, index) : index;
+                const isSelected =
+                  selectedRowId !== undefined &&
+                  selectedRowId !== null &&
+                  rowId === selectedRowId;
+                const isDragging = dragStartIndex === index;
+                const isOver =
+                  dragStartIndex !== null &&
+                  dragEndIndex === index &&
+                  dragStartIndex !== index;
 
-              const rowHighlight = isDragging
-                ? "bg-brand-100 ring-2 ring-inset ring-brand-500 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-brand-600)]"
-                : isOver
-                  ? dragStartIndex < index
-                    ? "bg-brand-50/90 [&>td]:border-b-2 [&>td]:border-brand-600"
-                    : "bg-brand-50/90 [&>td]:border-t-2 [&>td]:border-brand-600"
-                  : isSelected
-                    ? "bg-brand-100/75 hover:bg-brand-100 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-brand-500)]"
-                    : "hover:bg-slate-200/75 hover:[&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-slate-400)]";
+                const rowHighlight = isDragging
+                  ? "bg-brand-100 ring-2 ring-inset ring-brand-500 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-brand-600)]"
+                  : isOver
+                    ? dragStartIndex < index
+                      ? "bg-brand-50/90 [&>td]:border-b-2 [&>td]:border-brand-600"
+                      : "bg-brand-50/90 [&>td]:border-t-2 [&>td]:border-brand-600"
+                    : isSelected
+                      ? "bg-brand-100/75 hover:bg-brand-100 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-brand-500)]"
+                      : "hover:bg-slate-200/75 hover:[&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-slate-400)]";
 
-              return (
-                <tr
-                  key={rowId}
-                  data-table-row-index={index}
-                  tabIndex={onRowSelect ? 0 : undefined}
-                  aria-selected={onRowSelect ? isSelected : undefined}
-                  onPointerDown={(e) => startPointerDrag(e, index, "table")}
-                  onContextMenu={(e) => {
-                    if (
-                      onRowMove &&
-                      (dragStartIndex !== null ||
-                        (lastPointerTypeRef.current !== "" &&
-                          lastPointerTypeRef.current !== "mouse"))
-                    ) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onClick={
-                    onRowSelect
-                      ? () => {
-                          if (suppressNextClickRef.current) return;
-                          onRowSelect(el);
-                        }
-                      : undefined
-                  }
-                  onKeyDown={
-                    onRowSelect
-                      ? (e) => {
-                          if (
-                            e.target === e.currentTarget &&
-                            (e.key === "Enter" || e.key === " ")
-                          ) {
-                            e.preventDefault();
+                return (
+                  <tr
+                    key={rowId}
+                    data-table-row-index={index}
+                    tabIndex={onRowSelect ? 0 : undefined}
+                    aria-selected={onRowSelect ? isSelected : undefined}
+                    onPointerDown={(e) => startPointerDrag(e, index, "table")}
+                    onContextMenu={(e) => {
+                      if (
+                        onRowMove &&
+                        (dragStartIndex !== null ||
+                          (lastPointerTypeRef.current !== "" &&
+                            lastPointerTypeRef.current !== "mouse"))
+                      ) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onClick={
+                      onRowSelect
+                        ? () => {
+                            if (suppressNextClickRef.current) return;
                             onRowSelect(el);
                           }
-                        }
-                      : undefined
-                  }
-                  style={{
-                    WebkitTouchCallout: onRowMove ? "none" : undefined,
-                  }}
-                  className={`transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 ${
-                    isDragging
-                      ? "touch-none select-none cursor-grabbing"
-                      : dragStartIndex !== null
-                        ? "select-none cursor-grabbing"
-                        : onRowMove
-                          ? "select-none cursor-grab"
-                          : onRowSelect
-                            ? "cursor-pointer"
-                            : ""
-                  } ${rowHighlight}`}
-                >
-                  {onRowMove !== undefined && (
-                    <td className="w-20 px-2 py-2 lg:w-24 lg:px-2.5 lg:py-2.5 xl:px-3">
-                      <div
-                        className="flex items-stretch gap-1 lg:gap-1.5"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onPointerDown={(e) => {
-                            e.stopPropagation();
-                            startPointerDrag(e, index, "table", true);
-                          }}
-                          onContextMenu={(e) => {
+                        : undefined
+                    }
+                    onKeyDown={
+                      onRowSelect
+                        ? (e) => {
                             if (
-                              lastPointerTypeRef.current !== "" &&
-                              lastPointerTypeRef.current !== "mouse"
+                              e.target === e.currentTarget &&
+                              (e.key === "Enter" || e.key === " ")
                             ) {
                               e.preventDefault();
+                              onRowSelect(el);
                             }
-                          }}
-                          aria-label="Hold and drag to reorder"
-                          title="Hold and drag to reorder"
-                          className={`inline-flex w-8 shrink-0 touch-none select-none items-center justify-center rounded-lg border shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 lg:w-9 xl:w-8 ${
-                            isDragging
-                              ? "cursor-grabbing border-brand-500 bg-brand-100 text-brand-700"
-                              : "cursor-grab border-slate-300 bg-slate-50 text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:cursor-grabbing"
-                          }`}
+                          }
+                        : undefined
+                    }
+                    style={{
+                      WebkitTouchCallout: onRowMove ? "none" : undefined,
+                    }}
+                    className={`transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 ${
+                      isDragging
+                        ? "touch-none select-none cursor-grabbing"
+                        : dragStartIndex !== null
+                          ? "select-none cursor-grabbing"
+                          : onRowMove
+                            ? "select-none cursor-grab"
+                            : onRowSelect
+                              ? "cursor-pointer"
+                              : ""
+                    } ${rowHighlight}`}
+                  >
+                    {onRowMove !== undefined && (
+                      <td className="w-20 px-2 py-2 lg:w-24 lg:px-2.5 lg:py-2.5 xl:px-3">
+                        <div
+                          className="flex items-stretch gap-1 lg:gap-1.5"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <MaskIcon src="/icons/grip.svg" className="h-4 w-4" />
-                        </button>
-
-                        <div className="flex flex-col gap-1">
                           <button
                             type="button"
-                            disabled={index === 0}
-                            onClick={() => moveRow(index, index - 1)}
-                            aria-label="Move row up"
-                            title="Move up"
-                            className="inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:w-9 xl:h-6 xl:w-8"
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              startPointerDrag(e, index, "table", true);
+                            }}
+                            onContextMenu={(e) => {
+                              if (
+                                lastPointerTypeRef.current !== "" &&
+                                lastPointerTypeRef.current !== "mouse"
+                              ) {
+                                e.preventDefault();
+                              }
+                            }}
+                            aria-label="Hold and drag to reorder"
+                            title="Hold and drag to reorder"
+                            className={`inline-flex w-8 shrink-0 touch-none select-none items-center justify-center rounded-lg border shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 lg:w-9 xl:w-8 ${
+                              isDragging
+                                ? "cursor-grabbing border-brand-500 bg-brand-100 text-brand-700"
+                                : "cursor-grab border-slate-300 bg-slate-50 text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:cursor-grabbing"
+                            }`}
                           >
                             <MaskIcon
-                              src="/icons/chevron-up.svg"
-                              className="h-3.5 w-3.5"
+                              src="/icons/grip.svg"
+                              className="h-4 w-4"
                             />
                           </button>
 
-                          <button
-                            type="button"
-                            disabled={index === data.length - 1}
-                            onClick={() => moveRow(index, index + 1)}
-                            aria-label="Move row down"
-                            title="Move down"
-                            className="inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:w-9 xl:h-6 xl:w-8"
-                          >
-                            <MaskIcon
-                              src="/icons/chevron-down.svg"
-                              className="h-3.5 w-3.5"
-                            />
-                          </button>
+                          <div className="flex flex-col gap-1">
+                            <button
+                              type="button"
+                              disabled={index === 0}
+                              onClick={() => moveRow(index, index - 1)}
+                              aria-label="Move row up"
+                              title="Move up"
+                              className="inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:w-9 xl:h-6 xl:w-8"
+                            >
+                              <MaskIcon
+                                src="/icons/chevron-up.svg"
+                                className="h-3.5 w-3.5"
+                              />
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={index === data.length - 1}
+                              onClick={() => moveRow(index, index + 1)}
+                              aria-label="Move row down"
+                              title="Move down"
+                              className="inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-300 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-slate-100/70 disabled:hover:text-slate-300 disabled:active:scale-100 lg:w-9 xl:h-6 xl:w-8"
+                            >
+                              <MaskIcon
+                                src="/icons/chevron-down.svg"
+                                className="h-3.5 w-3.5"
+                              />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                  )}
+                      </td>
+                    )}
 
-                  {columns.map((column) => (
-                    <td
-                      key={column.id}
-                      dir={column.cellDir}
-                      className={`whitespace-nowrap px-2 py-2.5 text-sm text-slate-800 lg:px-2.5 xl:px-3 xl:py-3 ${column.cellClassName || ""}`}
-                    >
-                      {column.render
-                        ? column.render(el, index)
-                        : column.field !== undefined
-                          ? (el[column.field] as ReactNode)
-                          : null}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    {columns.map((column) => (
+                      <td
+                        key={column.id}
+                        dir={column.cellDir}
+                        className={`whitespace-nowrap px-2 py-2.5 text-sm text-slate-800 lg:px-2.5 xl:px-3 xl:py-3 ${column.cellClassName || ""}`}
+                      >
+                        {column.render
+                          ? column.render(el, index)
+                          : column.field !== undefined
+                            ? (el[column.field] as ReactNode)
+                            : null}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {dragStartIndex !== null && tablePillTop !== null && (
+          <span
+            aria-hidden="true"
+            style={{ top: tablePillTop }}
+            className="pointer-events-none absolute right-3 z-20 inline-flex -translate-y-1/2 items-center gap-1 rounded-md bg-brand-600 px-2 py-1 text-[11px] font-semibold leading-none tracking-wide text-white shadow-sm ring-2 ring-white"
+          >
+            <MaskIcon src="/icons/move.svg" className="h-3 w-3" />
+            Moving
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-[11px] border-t border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3">
         {footer || (
           <p className="text-xs text-slate-500">
             Showing{" "}
