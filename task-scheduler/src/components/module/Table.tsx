@@ -47,15 +47,20 @@ export default function Table<T extends object>({
   const [dragStartIndex, setDragStartIndex] = useState<number | null>(null);
   const [dragEndIndex, setDragEndIndex] = useState<number | null>(null);
 
-  const handleDrop = (targetIndex: number) => {
+  const moveRow = (fromIndex: number, toIndex: number) => {
     if (
       onRowMove &&
-      dragStartIndex !== null &&
-      dragStartIndex !== targetIndex
+      fromIndex !== toIndex &&
+      toIndex >= 0 &&
+      toIndex < data.length
     ) {
-      const result = onRowMove(data[dragStartIndex], data[targetIndex]);
+      const result = onRowMove(data[fromIndex], data[toIndex]);
       if (result && !result.ok) toast.error(result.reason || "Invalid move");
     }
+  };
+
+  const handleDrop = (targetIndex: number) => {
+    if (dragStartIndex !== null) moveRow(dragStartIndex, targetIndex);
     setDragStartIndex(null);
     setDragEndIndex(null);
   };
@@ -87,6 +92,13 @@ export default function Table<T extends object>({
         >
           <thead className="bg-slate-50">
             <tr>
+              {onRowMove !== undefined && (
+                <th
+                  scope="col"
+                  aria-label="Reorder"
+                  className="w-16 px-3 py-4"
+                />
+              )}
               {columns.map((column) => (
                 <th
                   key={column.id}
@@ -141,6 +153,62 @@ export default function Table<T extends object>({
                     onRowMove ? "cursor-grab active:cursor-grabbing" : ""
                   } ${rowHighlight}`}
                 >
+                  {onRowMove !== undefined && (
+                    <td className="w-16 px-3 py-2">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          title="Drag to reorder"
+                          className="inline-block h-4 w-4 shrink-0 bg-slate-400"
+                          style={{
+                            WebkitMaskImage: "url(/icons/grip.svg)",
+                            maskImage: "url(/icons/grip.svg)",
+                            WebkitMaskRepeat: "no-repeat",
+                            maskRepeat: "no-repeat",
+                            WebkitMaskPosition: "center",
+                            maskPosition: "center",
+                            WebkitMaskSize: "contain",
+                            maskSize: "contain",
+                          }}
+                        />
+
+                        <div className="flex flex-col">
+                          <button
+                            type="button"
+                            disabled={index === 0}
+                            onClick={() => moveRow(index, index - 1)}
+                            aria-label="Move row up"
+                            title="Move up"
+                            className="flex h-4 w-5 cursor-pointer items-center justify-center rounded text-slate-400 transition-colors hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="inline-block rotate-90 text-xs font-bold leading-none"
+                            >
+                              &lt;
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={index === data.length - 1}
+                            onClick={() => moveRow(index, index + 1)}
+                            aria-label="Move row down"
+                            title="Move down"
+                            className="flex h-4 w-5 cursor-pointer items-center justify-center rounded text-slate-400 transition-colors hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="inline-block rotate-90 text-xs font-bold leading-none"
+                            >
+                              &gt;
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                  )}
+
                   {columns.map((column) => (
                     <td
                       key={column.id}
