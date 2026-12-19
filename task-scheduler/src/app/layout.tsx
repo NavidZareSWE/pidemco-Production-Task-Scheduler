@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   title: "Production Task Scheduler | ProductionFlow",
   description:
     "Manage factory production tasks, organize schedules, validate task dependencies, filter by workshop and status, and visualize estimated production timelines.",
+    icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
