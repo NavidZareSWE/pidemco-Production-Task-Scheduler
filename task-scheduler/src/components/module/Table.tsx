@@ -75,10 +75,7 @@ export default function Table<T extends object>({
     onRowSelect?.(row);
   };
 
-  const handleRowKeyDown = (
-    event: ReactKeyboardEvent<HTMLElement>,
-    row: T,
-  ) => {
+  const handleRowKeyDown = (event: ReactKeyboardEvent<HTMLElement>, row: T) => {
     if (
       event.target === event.currentTarget &&
       (event.key === "Enter" || event.key === " ")
@@ -179,7 +176,9 @@ export default function Table<T extends object>({
           {footer || (
             <p className="text-xs text-slate-500">
               Showing{" "}
-              <span className="font-semibold text-slate-700">{data.length}</span>{" "}
+              <span className="font-semibold text-slate-700">
+                {data.length}
+              </span>{" "}
               records
             </p>
           )}

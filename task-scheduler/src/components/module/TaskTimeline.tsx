@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const TaskTimeline = () => {
-  return (
-    <div>TaskTimeline</div>
-  )
-}
+  return <div>TaskTimeline</div>;
+};
 
-export default TaskTimeline
+export default TaskTimeline;

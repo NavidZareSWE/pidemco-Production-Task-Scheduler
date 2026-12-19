@@ -63,8 +63,7 @@ export function usePointerReorder<T, Mode extends string = string>({
     latestRef.current.getIndexAttr?.(mode) ?? "data-reorder-index";
 
   const isNonMousePointer = () =>
-    lastPointerTypeRef.current !== "" &&
-    lastPointerTypeRef.current !== "mouse";
+    lastPointerTypeRef.current !== "" && lastPointerTypeRef.current !== "mouse";
 
   const shouldSuppressClick = () => suppressNextClickRef.current;
 
