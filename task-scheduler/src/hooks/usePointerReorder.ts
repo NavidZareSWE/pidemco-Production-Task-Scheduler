@@ -11,7 +11,6 @@ import toast from "react-hot-toast";
 import { TOAST_DURATION_MS } from "@/constants/toast";
 import type { RowMoveHandler } from "@/types/table";
 
-const MOBILE_HOLD_DELAY_MS = 500;
 const GRIP_HOLD_DELAY_MS = 160;
 const HOLD_MOVE_TOLERANCE_PX = 8;
 const MOUSE_DRAG_THRESHOLD_PX = 4;
@@ -29,6 +28,7 @@ export type UsePointerReorderOptions<T, Mode extends string = string> = {
   getIndexAttr?: (mode: Mode) => string;
   onMove?: RowMoveHandler<T>;
   onSelect?: (item: T) => void;
+  onDragStateChange?: (isDragging: boolean) => void;
 };
 
 export function usePointerReorder<T, Mode extends string = string>({
@@ -39,6 +39,7 @@ export function usePointerReorder<T, Mode extends string = string>({
   getIndexAttr,
   onMove,
   onSelect,
+  onDragStateChange,
 }: UsePointerReorderOptions<T, Mode>) {
   const [dragStartIndex, setDragStartIndex] = useState<number | null>(null);
   const [dragEndIndex, setDragEndIndex] = useState<number | null>(null);
@@ -47,11 +48,23 @@ export function usePointerReorder<T, Mode extends string = string>({
   const cleanupDragRef = useRef<(() => void) | null>(null);
   const suppressNextClickRef = useRef(false);
   const lastPointerTypeRef = useRef<string>("");
-  const latestRef = useRef({ items, onSelect, onMove, getIndexAttr });
+  const latestRef = useRef({
+    items,
+    onSelect,
+    onMove,
+    getIndexAttr,
+    onDragStateChange,
+  });
 
   useEffect(() => {
-    latestRef.current = { items, onSelect, onMove, getIndexAttr };
-  }, [items, onSelect, onMove, getIndexAttr]);
+    latestRef.current = {
+      items,
+      onSelect,
+      onMove,
+      getIndexAttr,
+      onDragStateChange,
+    };
+  }, [items, onSelect, onMove, getIndexAttr, onDragStateChange]);
 
   useEffect(() => {
     return () => {
@@ -152,11 +165,7 @@ export function usePointerReorder<T, Mode extends string = string>({
     const startX = event.clientX;
     const startY = event.clientY;
     const waitForMouseDrag = isMouse && !fromHandle;
-    const holdDelay = isMouse
-      ? 0
-      : fromHandle
-        ? GRIP_HOLD_DELAY_MS
-        : MOBILE_HOLD_DELAY_MS;
+    const holdDelay = isMouse || fromHandle ? 0 : GRIP_HOLD_DELAY_MS;
 
     let active = false;
     let targetIndex = index;
@@ -169,6 +178,7 @@ export function usePointerReorder<T, Mode extends string = string>({
       window.getSelection()?.removeAllRanges();
       setDragStartIndex(index);
       setDragEndIndex(index);
+      latestRef.current.onDragStateChange?.(true);
 
       if (floatingMode !== undefined && mode === floatingMode) {
         const anchor = floatingAnchorRef?.current;
@@ -261,6 +271,7 @@ export function usePointerReorder<T, Mode extends string = string>({
         setDragStartIndex(null);
         setDragEndIndex(null);
         setFloatingPillTop(null);
+        latestRef.current.onDragStateChange?.(false);
 
         if (endEvent.type === "pointerup" && finalTarget !== index) {
           moveItem(index, finalTarget);

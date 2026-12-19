@@ -128,6 +128,8 @@ export default function Page() {
         <div className="min-w-0 flex-1 transition-all duration-300 ease-in-out">
           <TaskTable
             data={visibleTasks}
+            allTasks={INITIAL_TASKS}
+            filtersActive={isFiltered}
             timeline={timeline}
             view={view}
             onViewChange={setView}

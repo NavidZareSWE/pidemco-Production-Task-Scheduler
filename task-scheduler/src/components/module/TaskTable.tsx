@@ -8,6 +8,7 @@ import type {
   TaskViewMode,
   TimelineEntry,
 } from "@/types/task";
+import { toTaskMap } from "@/utils/schedule";
 import { getWorkshopColor } from "@/utils/workshop";
 import StatusBadge from "./StatusBadge";
 import Table, { type TableColumn } from "./Table";
@@ -16,6 +17,8 @@ import TimelineBar from "./TimelineBar";
 
 type TaskTableProps = {
   data: readonly Task[];
+  allTasks?: readonly Task[];
+  filtersActive?: boolean;
   timeline?: readonly TimelineEntry[];
   view?: TaskViewMode;
   onViewChange?: (view: TaskViewMode) => void;
@@ -26,6 +29,8 @@ type TaskTableProps = {
 
 export default function TaskTable({
   data,
+  allTasks,
+  filtersActive = false,
   timeline,
   view,
   onViewChange,
@@ -64,6 +69,11 @@ export default function TaskTable({
       { entry, position: idx + 1 },
     ]),
   );
+
+  const scheduleTasks = allTasks ?? data;
+  const taskMap = toTaskMap(scheduleTasks);
+  const scheduleOrder = effectiveTimeline.map((entry) => entry.taskId);
+  const visibleSet = new Set(data.map((task) => task.id));
 
   const scheduleTotalHours =
     effectiveTimeline[effectiveTimeline.length - 1]?.endHour ?? 0;
@@ -265,11 +275,16 @@ export default function TaskTable({
         />
       ) : (
         <TaskTimeline
-          data={data}
+          order={scheduleOrder}
+          tasks={scheduleTasks}
+          taskMap={taskMap}
           timelineById={timelineById}
           totalHours={scheduleTotalHours}
           selectedTaskId={selectedTaskId}
+          visibleSet={visibleSet}
+          filtersActive={filtersActive}
           onSelectTask={onSelectTask}
+          onRowMove={onRowMove}
         />
       )}
 
