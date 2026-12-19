@@ -1,3 +1,5 @@
+const DEFAULT_WORKSHOP_COLOR = "#1668a3";
+
 const WORKSHOP_COLORS: Record<string, string> = {
   Design: "#6366f1",
   Material: "#0891b2",
@@ -9,4 +11,4 @@ const WORKSHOP_COLORS: Record<string, string> = {
 };
 
 export const getWorkshopColor = (workshop: string): string =>
-  WORKSHOP_COLORS[workshop] ?? "#1668a3";
+  WORKSHOP_COLORS[workshop] ?? DEFAULT_WORKSHOP_COLOR;
