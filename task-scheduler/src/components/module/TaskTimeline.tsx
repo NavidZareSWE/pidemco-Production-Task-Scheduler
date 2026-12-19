@@ -126,7 +126,10 @@ export default function TaskTimeline({
     const aboveTop = rect.top - TOOLTIP_HEIGHT - TOOLTIP_OFFSET;
     const top =
       aboveTop < 12
-        ? Math.min(rect.bottom + TOOLTIP_OFFSET, viewportH - TOOLTIP_HEIGHT - 12)
+        ? Math.min(
+            rect.bottom + TOOLTIP_OFFSET,
+            viewportH - TOOLTIP_HEIGHT - 12,
+          )
         : aboveTop;
 
     setTooltip({ task, entry, position, barColor, left, top });
@@ -142,7 +145,10 @@ export default function TaskTimeline({
     task: Task,
     index: number,
   ) => {
-    if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+    if (
+      event.target === event.currentTarget &&
+      (event.key === "Enter" || event.key === " ")
+    ) {
       event.preventDefault();
       onSelectTask?.(task.id);
       return;
@@ -293,7 +299,9 @@ export default function TaskTimeline({
                     </button>
                     <button
                       type="button"
-                      disabled={!canReorder || index === orderedTasks.length - 1}
+                      disabled={
+                        !canReorder || index === orderedTasks.length - 1
+                      }
                       onClick={() => moveItem(index, index + 1)}
                       aria-label={`Move #${task.id} ${task.name} down`}
                       title="Move down"

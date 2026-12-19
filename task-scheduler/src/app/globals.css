@@ -71,8 +71,16 @@
   padding: 20px 22px;
   color: var(--g-text);
   background:
-    radial-gradient(640px 320px at 6% -10%, rgba(8, 127, 145, 0.12), transparent 65%),
-    radial-gradient(540px 320px at 96% 12%, rgba(112, 73, 181, 0.1), transparent 62%),
+    radial-gradient(
+      640px 320px at 6% -10%,
+      rgba(8, 127, 145, 0.12),
+      transparent 65%
+    ),
+    radial-gradient(
+      540px 320px at 96% 12%,
+      rgba(112, 73, 181, 0.1),
+      transparent 62%
+    ),
     var(--g-bg);
   overflow: visible;
 }
@@ -175,7 +183,11 @@
   gap: 12px;
   align-items: center;
   text-align: start;
-  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.2s ease, box-shadow 0.16s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.2s ease,
+    box-shadow 0.16s ease;
 }
 
 .time-row-interactive {
@@ -210,7 +222,9 @@
   z-index: 15;
   background: var(--g-panel);
   border-color: var(--g-cyan);
-  box-shadow: 0 12px 28px rgba(18, 35, 53, 0.18), inset 3px 0 0 0 var(--g-cyan);
+  box-shadow:
+    0 12px 28px rgba(18, 35, 53, 0.18),
+    inset 3px 0 0 0 var(--g-cyan);
 }
 
 .time-row-drop-before {
@@ -240,7 +254,10 @@
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .time-grip:hover:not(:disabled) {
@@ -279,7 +296,10 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .time-step-btn:hover:not(:disabled) {
@@ -362,9 +382,15 @@
   width: var(--width);
   min-width: 18px;
   border-radius: 5px;
-  background: linear-gradient(90deg, var(--bar), color-mix(in srgb, var(--bar), white 22%));
+  background: linear-gradient(
+    90deg,
+    var(--bar),
+    color-mix(in srgb, var(--bar), white 22%)
+  );
   box-shadow: 0 3px 10px color-mix(in srgb, var(--bar), transparent 62%);
-  transition: inset-inline-start 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    inset-inline-start 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .timeline-card .bar-label {
