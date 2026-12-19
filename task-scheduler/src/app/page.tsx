@@ -8,7 +8,7 @@ import Toaster from "@/components/common/Toaster";
 import TaskDetails from "@/components/module/TaskDetails";
 import TaskTable from "@/components/module/TaskTable";
 import TopBar from "@/components/templates/TopBar";
-import type { Filters, Task } from "@/types/task";
+import type { Filters, Task, TaskViewMode } from "@/types/task";
 import {
   calculateTimeline,
   filterTasks,
@@ -32,6 +32,7 @@ export default function Page() {
   const [order, setOrder] = useState<number[]>(INITIAL_ORDER);
   const [history, setHistory] = useState<number[][]>([]);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [view, setView] = useState<TaskViewMode>("table");
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(
     INITIAL_ORDER[0] ?? null,
   );
@@ -128,6 +129,8 @@ export default function Page() {
           <TaskTable
             data={visibleTasks}
             timeline={timeline}
+            view={view}
+            onViewChange={setView}
             selectedTaskId={isDetailsOpen ? selectedTaskId : null}
             onSelectTask={handleSelectTask}
             onRowMove={isFiltered ? undefined : handleMove}

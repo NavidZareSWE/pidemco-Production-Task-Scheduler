@@ -1,5 +1,7 @@
 export type TaskStatus = "Completed" | "Ready" | "Waiting";
 
+export type TaskViewMode = "table" | "timeline";
+
 export type Language = "en" | "fa" | "both";
 
 export interface Task {

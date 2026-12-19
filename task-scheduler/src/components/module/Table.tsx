@@ -50,6 +50,7 @@ type TableProps<T extends object> = {
   tableClassName?: string;
   onRowMove?: (source: T, target: T) => { ok: boolean; reason?: string } | void;
   renderMobileCard?: (row: T, index: number) => ReactNode;
+  embedded?: boolean;
 };
 
 type DragMode = "mobile" | "table";
@@ -65,6 +66,7 @@ export default function Table<T extends object>({
   tableClassName = "w-full",
   onRowMove,
   renderMobileCard,
+  embedded = false,
 }: TableProps<T>) {
   const [dragStartIndex, setDragStartIndex] = useState<number | null>(null);
   const [dragEndIndex, setDragEndIndex] = useState<number | null>(null);
@@ -295,7 +297,13 @@ export default function Table<T extends object>({
 
   if (data.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200/80 bg-white px-4 py-12 text-center shadow-xs sm:px-6 sm:py-16">
+      <div
+        className={`flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-16 ${
+          embedded
+            ? ""
+            : "rounded-xl border border-dashed border-slate-200/80 bg-white shadow-xs"
+        }`}
+      >
         {emptyState !== undefined && emptyState !== null ? (
           emptyState
         ) : (
@@ -315,9 +323,11 @@ export default function Table<T extends object>({
   return (
     <div
       ref={containerRef}
-      className={`w-full rounded-xl border border-slate-200/80 bg-white shadow-xs ${
-        dragStartIndex !== null ? "select-none cursor-grabbing" : ""
-      }`}
+      className={`w-full ${
+        embedded
+          ? ""
+          : "rounded-xl border border-slate-200/80 bg-white shadow-xs"
+      } ${dragStartIndex !== null ? "select-none cursor-grabbing" : ""}`}
     >
       {/* Stacked card presentation for mobile (<768px) */}
       <div className="divide-y divide-slate-200/80 md:hidden">
@@ -679,15 +689,17 @@ export default function Table<T extends object>({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-[11px] border-t border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3">
-        {footer || (
-          <p className="text-xs text-slate-500">
-            Showing{" "}
-            <span className="font-semibold text-slate-700">{data.length}</span>{" "}
-            records
-          </p>
-        )}
-      </div>
+      {!embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-[11px] border-t border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3">
+          {footer || (
+            <p className="text-xs text-slate-500">
+              Showing{" "}
+              <span className="font-semibold text-slate-700">{data.length}</span>{" "}
+              records
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
